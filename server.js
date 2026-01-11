@@ -14,7 +14,11 @@ app.get("/", (req, res) => {
 })
 
 io.on('connection', (socket) => {
-  console.log('a user connected');
+  // console.log('a user connected', socket.id);
+  socket.on("msgFromFrontend", (msg)=>{
+ console.log(msg)
+ io.emit("helloFromBackend", "hello i am msg from backend")
+  })
 });
 
 
