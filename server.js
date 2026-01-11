@@ -1,27 +1,33 @@
-const express = require("express")
-const http = require("http")
-const path = require("path")
-const { Server } = require('socket.io');
+const express = require("express");
+const http = require("http");
+const path = require("path");
+const { Server } = require("socket.io");
 
-const app = express()
-const server = http.createServer(app)
-const io = new Server(server)
-app.use(express.static(path.resolve('./public')))
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
 
-// Serve HTML file
+app.use(express.static(path.join(__dirname, "public")));
+
 app.get("/", (req, res) => {
-  res.sendFile('index.html')
-})
-
-io.on('connection', (socket) => {
-  // console.log('a user connected', socket.id);
-  socket.on("msgFromFrontend", (msg)=>{
- console.log(msg)
- io.emit("helloFromBackend", "hello i am msg from backend")
-  })
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
+io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
+
+  socket.on("msgFromFrontend", (msg) => {
+    io.emit("msgFromBackend", {
+      id: socket.id,
+      message: msg,
+    });
+  });
+
+  socket.on("disconnect", () => {
+    console.log("User disconnected:", socket.id);
+  });
+});
 
 server.listen(5000, () => {
-  console.log("Server is listening on http://localhost:5000")
-})
+  console.log("Server running at http://localhost:5000");
+});

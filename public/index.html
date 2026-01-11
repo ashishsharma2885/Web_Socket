@@ -1,22 +1,117 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat App</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .chat-container {
+      background: white;
+      width: 350px;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    #msgBox {
+      height: 250px;
+      border: 1px solid #ddd;
+      padding: 10px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+      border-radius: 5px;
+    }
+
+    .message {
+      background: #f1f1f1;
+      padding: 6px 10px;
+      border-radius: 5px;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 5px;
+    }
+
+    input {
+      flex: 1;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 8px 15px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #5a67d8;
+    }
+  </style>
 </head>
 <body>
-    <h1>Hello bro</h1>
+  <div class="chat-container">
+    <h1>Chat App</h1>
 
-<script src="/socket.io/socket.io.js"></script>
-<script>
-  const socket = io();
-  socket.emit("msgFromFrontend", "hello i am from frontend")
-  socket.on("helloFromBackend", (msg)=> {
-    console.log(msg)
-  })
-</script>
+    <div id="msgBox"></div>
 
+    <div class="input-area">
+      <input id="msgInput" type="text" placeholder="Type message..." />
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
 
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const msgBox = document.getElementById("msgBox");
+
+    sendBtn.addEventListener("click", sendMessage);
+
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    function sendMessage() {
+      const msg = msgInput.value.trim();
+      if (!msg) return;
+
+      socket.emit("msgFromFrontend", msg);
+      msgInput.value = "";
+    }
+
+    socket.on("msgFromBackend", (data) => {
+      const div = document.createElement("div");
+      div.className = "message";
+      div.textContent = `${data.id.slice(0, 5)}: ${data.message}`;
+      msgBox.appendChild(div);
+      msgBox.scrollTop = msgBox.scrollHeight;
+    });
+  </script>
 </body>
 </html>
